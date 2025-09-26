@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz — Le groupe nominal (débutants)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#9ca3af;--success:#10b981;--danger:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#091023 0%, #071022 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:100%;max-width:920px}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),#7c3aed);border-radius:12px;display:grid;place-items:center;color:#021025;font-weight:700;font-size:22px;box-shadow:0 8px 30px rgba(8,20,40,.6)}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.04);padding:20px;border-radius:14px;box-shadow:0 8px 40px rgba(2,8,23,.6)}
+
+    .meta{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .chip{background:rgba(255,255,255,.02);padding:6px 10px;border-radius:999px;font-size:13px;border:1px solid rgba(255,255,255,.03);color:var(--muted)}
+
+    .question{padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.01),transparent);margin-bottom:12px}
+    .q-title{font-weight:600;margin:0 0 8px}
+    .choices{display:grid;gap:8px}
+    .choice{padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,.03);cursor:pointer}
+    .choice:hover{transform:translateY(-2px)}
+    .choice input{display:none}
+
+    .controls{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:14px}
+    .btn{background:var(--accent);border:none;color:#021025;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.05);color:var(--muted)}
+
+    .progress{height:12px;background:rgba(255,255,255,.03);border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#7c3aed);transition:width .5s ease}
+
+    .result{display:none;margin-top:14px;padding:12px;border-radius:10px}
+    .result.show{display:block}
+
+    .explain{margin-top:10px;color:var(--muted);font-size:14px}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+    @media (max-width:600px){.logo{width:52px;height:52px;font-size:18px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="logo">GN</div>
+      <div>
+        <h1>Quiz interactif — Le groupe nominal</h1>
+        <p class="lead">Conçu pour débutants. Réponds aux questions et découvre des explications claires en français.</p>
+      </div>
+    </header>
+
+    <section class="card" aria-live="polite">
+      <div class="meta">
+        <div class="chip">Niveau: Débutant</div>
+        <div class="chip" id="counter">Question 1 / 5</div>
+        <div class="chip">Score: <strong id="score">0</strong></div>
+      </div>
+
+      <div id="quiz-area"></div>
+
+      <div class="controls">
+        <div style="flex:1;margin-right:12px">
+          <div class="progress" aria-hidden="true"><div class="bar" id="progress"></div></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost" id="prev">Précédent</button>
+          <button class="btn" id="next">Suivant</button>
+        </div>
+      </div>
+
+      <div class="result" id="resultBox"></div>
+    </section>
+
+    <footer>Astuce: un <strong>groupe nominal (GN)</strong> est centré sur un nom (noyau). Il peut inclure déterminant, adjectifs, compléments.</footer>
+  </main>
+
+  <script>
+    // Questions (français) adaptées pour débutants
+    const questions = [
+      {
+        q: "Qu'est-ce qu'un groupe nominal (GN)?",
+        choices: [
+          "Un verbe conjugué",
+          "Un groupe centré autour d'un nom (noyau)",
+          "Un adverbe qui modifie un verbe",
+          "Une ponctuation"
+        ],
+        correct: 1,
+        explain: "Le groupe nominal est construit autour d'un nom appelé noyau; il peut comporter un déterminant et des adjectifs."
+      },
+      {
+        q: "Dans la phrase: \"Le petit chat noir dort.\", quel est le noyau du GN 'Le petit chat noir'?",
+        choices: ["Le","petit","chat","noir"],
+        correct: 2,
+        explain: "Le noyau du GN est le nom 'chat'. Les autres mots le complètent (déterminant et adjectif)."
+      },
+      {
+        q: "Quel mot joue le rôle de déterminant dans 'une grande maison'?",
+        choices: ["grande","maison","une","de"],
+        correct: 2,
+        explain: "'une' est un déterminant indéfini qui introduit le groupe nominal."
+      },
+      {
+        q: "Le groupe nominal peut-il être sujet d'une phrase?",
+        choices: ["Oui","Non"],
+        correct: 0,
+        explain: "Oui — par exemple dans 'Le chien aboie', 'Le chien' (GN) est le sujet."
+      },
+      {
+        q: "Identifie le GN dans la phrase: \"Mon ancien professeur de maths est venu.\"",
+        choices: ["est venu","Mon ancien professeur de maths","de maths","ancien"],
+        correct: 1,
+        explain: "'Mon ancien professeur de maths' est le groupe nominal complet; le noyau est 'professeur'."
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    const userAnswers = new Array(questions.length).fill(null);
+
+    const quizArea = document.getElementById('quiz-area');
+    const counter = document.getElementById('counter');
+    const scoreEl = document.getElementById('score');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const progress = document.getElementById('progress');
+    const resultBox = document.getElementById('resultBox');
+
+    function renderQuestion(i){
+      const item = questions[i];
+      counter.textContent = `Question ${i+1} / ${questions.length}`;
+      progress.style.width = `${((i)/questions.length)*100}%`;
+
+      const chosen = userAnswers[i];
+
+      let html = `<div class="question">
+        <p class="q-title">${i+1}. ${item.q}</p>
+        <div class="choices">`;
+
+      item.choices.forEach((c, idx)=>{
+        const checked = chosen===idx ? 'aria-checked="true"' : '';
+        html += `<label class="choice" data-idx="${idx}" role="button" ${checked}>
+          <input type="radio" name="q${i}" ${chosen===idx? 'checked' : ''} />
+          <div><strong>${String.fromCharCode(65+idx)}.</strong> ${c}</div>
+        </label>`;
+      });
+
+      html += `</div></div>`;
+
+      // Explanation area
+      const showExplain = (chosen !== null);
+      if(showExplain){
+        const isCorrect = chosen === item.correct;
+        html += `<div class="result show" style="border:1px solid ${isCorrect? 'rgba(16,185,129,.18)':'rgba(239,68,68,.18)'};background:${isCorrect? 'rgba(16,185,129,.06)':'rgba(239,68,68,.04)'};padding:12px;border-radius:8px;margin-top:10px">
+          <div style="font-weight:700">${isCorrect? 'Bonne réponse!' : 'Mauvaise réponse'}</div>
+          <div class="explain">${item.explain}</div>
+        </div>`;
+      }
+
+      quizArea.innerHTML = html;
+
+      // attach handlers
+      document.querySelectorAll('.choice').forEach(el=>{
+        el.onclick = ()=>{
+          const idx = Number(el.getAttribute('data-idx'));
+          userAnswers[i] = idx;
+          // update score live (but final count shown separately)
+          renderQuestion(i);
+          updateScoreDisplay();
+        };
+      });
+
+      // update Next/Prev visibility
+      prevBtn.disabled = i===0;
+      nextBtn.textContent = (i===questions.length-1) ? 'Terminer' : 'Suivant';
+
+      // show result box only on finish
+      if(i===questions.length-1){
+        progress.style.width = '100%';
+      }
+
+      // clear resultBox by default
+      resultBox.classList.remove('show');
+    }
+
+    function updateScoreDisplay(){
+      let s = 0;
+      for(let i=0;i<questions.length;i++){
+        if(userAnswers[i]===questions[i].correct) s++;
+      }
+      score = s;
+      scoreEl.textContent = score;
+    }
+
+    prevBtn.addEventListener('click', ()=>{
+      if(index>0) index--;
+      renderQuestion(index);
+    });
+
+    nextBtn.addEventListener('click', ()=>{
+      // if last and user clicked Terminer -> show summary
+      if(index === questions.length-1){
+        showSummary();
+        return;
+      }
+      index++;
+      renderQuestion(index);
+    });
+
+    function showSummary(){
+      updateScoreDisplay();
+      resultBox.classList.add('show');
+      resultBox.innerHTML = `<div style="font-weight:800;font-size:18px">Résultats: ${score} / ${questions.length}</div>
+        <div class="explain">${getFeedback(score)}</div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn" id="retry">Refaire le quiz</button>
+          <button class="btn ghost" id="review">Revoir les réponses</button>
+        </div>`;
+
+      document.getElementById('retry').onclick = ()=>{ resetAll(); };
+      document.getElementById('review').onclick = ()=>{ reviewAnswers(); };
+    }
+
+    function getFeedback(s){
+      const pct = s / questions.length;
+      if(pct === 1) return "Excellent ! Tu as bien compris le groupe nominal. Continue comme ça.";
+      if(pct >= 0.6) return "Bon travail — tu maîtrises l'essentiel. Relis les explications pour t'améliorer.";
+      return "Pas encore — révise les définitions : noyau = nom, déterminant, adjectifs et compléments.";
+    }
+
+    function resetAll(){
+      index = 0; for(let i=0;i<userAnswers.length;i++) userAnswers[i]=null; updateScoreDisplay(); renderQuestion(index); resultBox.classList.remove('show');
+    }
+
+    function reviewAnswers(){
+      // go through each question and show explanation
+      let reviewHTML = '<div style="display:grid;gap:8px">';
+      questions.forEach((q, i)=>{
+        const ua = userAnswers[i];
+        const correct = q.correct;
+        reviewHTML += `<div style="padding:10px;border-radius:8px;background:rgba(255,255,255,.01);border:1px solid rgba(255,255,255,.03)">
+          <div style="font-weight:700">${i+1}. ${q.q}</div>
+          <div style="margin-top:6px">Ta réponse: <strong>${ ua===null ? '—' : q.choices[ua]}</strong></div>
+          <div>Réponse correcte: <strong>${q.choices[correct]}</strong></div>
+          <div class="explain">${q.explain}</div>
+        </div>`;
+      });
+      reviewHTML += '</div>';
+      resultBox.innerHTML = reviewHTML + '<div style="margin-top:10px"><button class="btn" id="closeReview">Fermer</button></div>';
+      document.getElementById('closeReview').onclick = ()=>{ resultBox.classList.remove('show'); };
+    }
+
+    // initial render
+    renderQuestion(index);
+
+  </script>
+</body>
+</html>
